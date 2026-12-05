@@ -1,9 +1,50 @@
------BEGIN PUBLIC KEY-----
-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAy2EPkaalOKUDFf7pH/08
-RbO8sIlDw/ADLTUH53F7MXSr6YAat2PwZFkzlMJ6wd9Sb/Swz0OX1Kx/fbZ2OvJH
-ZfXdpi10bGCLDoOOME7u/lEnR1r8HWtHsLe0YfzdZ6TqkLvAJNZKAbzP6dEfbfER
-0YPr9SyU4UzhSODyFGpDHbMpH3AKggwcY4kTkHTuXnFfKY30tPYgB1kaFg45nwuo
-l4pqB+G6S2LRrUSwL9AcmRK4f7i6Cy3lmGT18/8Q5YMJe9qCTtOTmKQMFxhOgYyk
-LUbxTh+BAS1zHMPfXBIAyU51xA80hwd3eOEcaGGHPXsgX9O9NDu2oGlW7H+APdJ6
-bQIDAQAB
------END PUBLIC KEY-----
+package cm.orange.configs
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+
+data class VpnConfigItem(
+    val id: String,
+    val name: String,
+    val sni: String,
+    val port: Int,
+    val payload: String,
+    val client: String
+)
+
+class ConfigAdapter(
+    private var items: List<VpnConfigItem>,
+    private val onClick: (VpnConfigItem) -> Unit,
+    private val onLongClick: (VpnConfigItem) -> Unit
+) : RecyclerView.Adapter<ConfigAdapter.ViewHolder>() {
+
+    class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val tvName: TextView = view.findViewById(R.id.tvName)
+        val tvMeta: TextView = view.findViewById(R.id.tvMeta)
+        val tvPayload: TextView = view.findViewById(R.id.tvPayload)
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val v = LayoutInflater.from(parent.context).inflate(R.layout.item_config, parent, false)
+        return ViewHolder(v)
+    }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val item = items[position]
+        holder.tvName.text = item.name
+        holder.tvMeta.text = "SNI: ${item.sni} • Port: ${item.port} • Client: ${item.client}"
+        holder.tvPayload.text = item.payload
+        holder.itemView.setOnClickListener { onClick(item) }
+        holder.itemView.setOnLongClickListener { onLongClick(item); true }
+    }
+
+    override fun getItemCount(): Int = items.size
+
+    fun update(newItems: List<VpnConfigItem>) {
+        items = newItems
+        notifyDataSetChanged()
+    }
+}
